@@ -24,32 +24,73 @@ SOFTWARE.
 #include "ArgParsingTesting.hpp"
 
 
-static const char* non_num_dict = "GHIJKLMNOPQRSTUVWXYZghijklmnopqrstuvwxyz!@#$%^&*()";
+static const char* non_hex_char_dict = "GHIJKLMNOPQRSTUVWXYZghijklmnopqrstuvwxyz!@#$%^&*()";
+static const char* non_dec_char_dict = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#$%^&*()";
 
 
-template <typename T>
-std::string generate_bad_number(Randomizer* rnd){
+std::string generate_bad_number(Randomizer* rnd, APDataType in_data_type){
+    std::stringstream stream;
     std::string ret_value{};
-    size_t non_num_dict_idx{};
+    size_t idx{};
     size_t value_idx{};
     bool result_bool{};
 
-    // 50% chances of hex or decimal
-    result_bool = rnd->gen_bool();
-    if(result_bool){
-        ret_value = integer_to_hex_string(rnd->gen_integral<int64_t>());
-        // 50% chance of removing leading zero of hex number
+    switch (in_data_type){
+    case APDataType::UNSIGNED_INT:
+        // 50% chances of hex or decimal
+        result_bool = rnd->gen_bool();
         if(result_bool){
-            ret_value = ret_value.substr(1);
+            ret_value = integer_to_hex_string(rnd->gen_integral<uint64_t>());
+            // 50% chance of removing leading zero of hex number
+            if(result_bool){
+                ret_value = ret_value.substr(1);
+            }
+            // Add non-hexadecimal character to string value
+            idx = rnd->gen_integral_range<size_t>(0, (sizeof(non_hex_char_dict) - 1));
+            value_idx = rnd->gen_integral_range<size_t>(0, (ret_value.size() - 1));
+            ret_value.insert(value_idx, 1, non_hex_char_dict[idx]);
         }
+        else{
+            ret_value = std::to_string(rnd->gen_integral<uint64_t>());
+            // Add non-decimal character to string value
+            idx = rnd->gen_integral_range<size_t>(0, (sizeof(non_dec_char_dict) - 1));
+            value_idx = rnd->gen_integral_range<size_t>(0, (ret_value.size() - 1));
+            ret_value.insert(value_idx, 1, non_dec_char_dict[idx]);
+        }
+        break;   
+    case APDataType::SIGNED_INT:
+        // 50% chances of hex or decimal
+        result_bool = rnd->gen_bool();
+        if(result_bool){
+            ret_value = integer_to_hex_string(rnd->gen_integral<int64_t>());
+            // 50% chance of removing leading zero of hex number
+            if(result_bool){
+                ret_value = ret_value.substr(1);
+            }
+            // Add non-hexadecimal character to string value
+            idx = rnd->gen_integral_range<size_t>(0, (sizeof(non_hex_char_dict) - 1));
+            value_idx = rnd->gen_integral_range<size_t>(0, (ret_value.size() - 1));
+            ret_value.insert(value_idx, 1, non_hex_char_dict[idx]);
+        }
+        else{
+            ret_value = std::to_string(rnd->gen_integral<int64_t>());
+            // Add non-decimal character to string value
+            idx = rnd->gen_integral_range<size_t>(0, (sizeof(non_dec_char_dict) - 1));
+            value_idx = rnd->gen_integral_range<size_t>(0, (ret_value.size() - 1));
+            ret_value.insert(value_idx, 1, non_dec_char_dict[idx]);
+        }
+        break;   
+    case APDataType::FLOAT:
+        stream << std::fixed << std::setprecision(8) << rnd->gen_float<double>();
+        ret_value = stream.str();
+        // Add non-decimal character to string value
+        idx = rnd->gen_integral_range<size_t>(0, (sizeof(non_dec_char_dict) - 1));
+        value_idx = rnd->gen_integral_range<size_t>(0, (ret_value.size() - 1));
+        ret_value.insert(value_idx, 1, non_dec_char_dict[idx]);
+        break;   
+    default:
+        break;
     }
-    else{
-        ret_value = std::to_string(rnd->gen_integral<int64_t>());
-    }
-    // Add non-numeric character to string value
-    non_num_dict_idx = rnd->gen_integral_range<size_t>(0, (sizeof(non_num_dict) - 1));
-    value_idx = rnd->gen_integral_range<size_t>(0, (ret_value.size() - 1));
-    ret_value.insert(value_idx, 1, non_num_dict[non_num_dict_idx]);
     return ret_value;
 }
 
@@ -77,7 +118,8 @@ void ScenarioData::build_BAD_NUMERIC_VALUE_scenario(Randomizer* rnd){
         // Pick a random argument
         rand_idx = rnd->gen_integral_range<size_t>(0, this->exp_argtab.size() - 1);
         if(this->exp_argtab[rand_idx].data_type == APDataType::UNSIGNED_INT || 
-           this->exp_argtab[rand_idx].data_type == APDataType::SIGNED_INT){
+           this->exp_argtab[rand_idx].data_type == APDataType::SIGNED_INT || 
+           this->exp_argtab[rand_idx].data_type == APDataType::FLOAT){
             error_table_idx = rand_idx;
             break;
         }
@@ -168,16 +210,7 @@ void ScenarioData::build_BAD_NUMERIC_VALUE_scenario(Randomizer* rnd){
 
         // It is time to inject the error
         if(error_table_idx == arg_table_idx){
-            switch (this->exp_argtab[arg_table_idx].data_type){
-            case APDataType::UNSIGNED_INT:
-                arg_val_package.stringified = generate_bad_number<uint64_t>(rnd);
-                break;
-            case APDataType::SIGNED_INT:
-                arg_val_package.stringified = generate_bad_number<int64_t>(rnd);
-                break;
-            default:
-                break;
-            }
+            arg_val_package.stringified = generate_bad_number(rnd, this->exp_argtab[arg_table_idx].data_type);
         }
         else{
             // Generate data for arguments that need it
