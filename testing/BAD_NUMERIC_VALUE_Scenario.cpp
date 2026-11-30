@@ -31,6 +31,7 @@ static const char* non_dec_char_dict = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn
 std::string generate_bad_number(Randomizer* rnd, APDataType in_data_type){
     std::stringstream stream;
     std::string ret_value{};
+    double value_float;
     size_t idx{};
     size_t value_idx{};
     bool result_bool{};
@@ -81,7 +82,16 @@ std::string generate_bad_number(Randomizer* rnd, APDataType in_data_type){
         }
         break;   
     case APDataType::FLOAT:
-        stream << std::fixed << std::setprecision(8) << rnd->gen_float<double>();
+        value_float = rnd->gen_float<double>();
+        // Make it greater than 1.0?
+        if(rnd->gen_bool()){
+            value_float += rnd->gen_integral<uint64_t>();
+        }
+        // Make it negative?
+        if(rnd->gen_bool()){
+            value_float *= -1.0;
+        }
+        stream << std::fixed << std::setprecision(8) << value_float;
         ret_value = stream.str();
         // Add non-decimal character to string value
         idx = rnd->gen_integral_range<size_t>(0, (sizeof(non_dec_char_dict) - 1));
