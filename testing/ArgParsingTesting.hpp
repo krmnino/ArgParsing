@@ -45,14 +45,11 @@ SOFTWARE.
 #define ALPHANUM_DICT "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 #define ERR_EYECATCHER std::string("!! ERRORS FOUND")
 
+
 #define PRT_IDX_STR_WIDTH 5
-#define PRT_ABBR_FORM_STR_WIDTH 10
-#define PRT_FULL_FORM_STR_WIDTH 10
-#define PRT_DATA_TYPE_STR_WIDTH 24
-#define PRT_REQUIRED_STR_WIDTH 8
-#define PRT_DEFAULT_V_STR_WIDTH 9
-#define PRT_INITIALIZED_STR_WIDTH 11
 #define PRT_VALUE_STR_WIDTH MAX_TEXT_ARG_LEN
+#define MAX_FLOAT_STR_PRECISION 8
+
 
 #define ALL_DATA_TYPES ((uint32_t)APDataType::TEXT |           \
                         (uint32_t)APDataType::FLAG |           \

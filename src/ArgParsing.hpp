@@ -38,8 +38,6 @@ SOFTWARE.
 
 
 #define VALID_FLAG_VALUES {"0", "1", "true", "false", "TRUE", "FALSE"}
-
-
 #define BOOL_TO_STRING(data) (data) ? "true" : "false"
 
 
