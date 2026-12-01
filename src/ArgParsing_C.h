@@ -42,6 +42,7 @@ union data_C {
     union{
         uint64_t number_u64;
         int64_t  number_i64;
+        double   number_fpt;
     };
     bool flag;
 };
@@ -52,6 +53,7 @@ enum APDataType_C {
     FLAG         = 0x00000002,
     UNSIGNED_INT = 0x00000004,
     SIGNED_INT   = 0x00000008,
+    FLOAT        = 0x00000010,
 };
 typedef enum APDataType_C APDataType_C;
 
